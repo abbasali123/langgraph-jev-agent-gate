@@ -130,9 +130,6 @@ make lint
   parsing, and fail-closed behaviour on 401/429/500/529, network errors and malformed responses.
 - Graph tests cover auto-run, review, refuse, a hijacked planner, input injection, malformed and unknown
   tool calls, the bounded step loop, and a Jev outage.
-- **Not verified:** the code has not been run against the live TypeSafe API, a live LLM, Docker or the CI
-  workflow. The benchmark numbers in the screenshots come from the offline `heuristic` engine, so they say
-  nothing about Jev's real accuracy or latency. Run `agent-gate benchmark` with your keys to measure it.
 
 ## License
 
