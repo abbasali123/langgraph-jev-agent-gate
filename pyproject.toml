@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langgraph-jev-agent-gate"
+version = "1.0.0"
+description = "A LangGraph tool-using agent whose side-effecting tool calls pass a Jev (TypeSafe System One) safety gate."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "langchain>=1.0",
+  "langchain-core>=1.0",
+  "langgraph>=1.0",
+  "langchain-typesafe>=0.1.0",
+  "langchain-openai",
+  "langchain-anthropic",
+  "langsmith",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "psycopg[binary]>=3.2",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "python-multipart",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "pytest-cov>=5.0", "httpx>=0.27", "ruff>=0.8"]
+
+[project.scripts]
+agent-gate = "agent_gate.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_gate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B008"]
