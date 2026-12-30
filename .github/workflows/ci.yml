@@ -1,0 +1,40 @@
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: gate, POSTGRES_PASSWORD: gate, POSTGRES_DB: gate}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gate" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q --cov=agent_gate
+        env: {DEMO_MODE: "true"}
+      - name: Gate benchmark (offline heuristic engine)
+        env: {DEMO_MODE: "true"}
+        run: agent-gate benchmark
+      - name: Migrations apply and roll back on PostgreSQL
+        env: {DATABASE_URL: "postgresql+psycopg://gate:gate@localhost:5432/gate"}
+        run: alembic upgrade head && alembic downgrade base && alembic upgrade head
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: frontend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
