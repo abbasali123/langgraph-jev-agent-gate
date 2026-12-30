@@ -32,4 +32,5 @@ frontend/dist/
 frontend/*.tsbuildinfo
 data/*.db-*
 data/notes/
-data/
+data/*.db
+data/*.sqlite*
